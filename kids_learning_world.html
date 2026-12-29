@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Learning World</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (playful English) & Noto Nastaliq Urdu -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        kid: ['Fredoka', 'sans-serif'],
+                        urdu: ['"Noto Nastaliq Urdu"', 'Tahoma', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #fff7ed 0%, #f0f9ff 45%, #fdf2f8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-urdu {
+            font-family: 'Noto Nastaliq Urdu', 'Tahoma', serif;
+            line-height: 1.9;
+        }
+        /* Playful Card Bounce Animation */
+        @keyframes popBounce {
+            0% { transform: scale(1); }
+            40% { transform: scale(0.92); }
+            75% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        /* Floating decorative animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+        .float-slow {
+            animation: floatSlow 3.8s ease-in-out infinite;
+        }
+        /* Modal entrance */
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.82) translateY(24px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-in {
+            animation: modalIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        /* Confetti particle */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10px) rotate(0deg) scale(1); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg) scale(0.6); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 100;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+        /* 3D playful button press */
+        .btn-kid {
+            transition: transform 0.14s ease, filter 0.14s ease;
+        }
+        .btn-kid:active {
+            transform: translateY(3px) scale(0.98);
+        }
+        /* Hide scrollbar on horizontal tab bar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col">
+
+    <!-- Confetti Container -->
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md shadow-sm border-b-4 border-sky-200">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- Custom SVG Logo & Brand -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('abc')">
+                <div class="w-13 h-13 shrink-0 float-slow">
+                    <!-- Cute Custom SVG Logo: Smiling Star Badge -->
+                    <svg width="52" height="52" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md">
+                        <rect width="64" height="64" rx="18" fill="url(#logoGrad)" />
+                        <path d="M32 10L38.1 22.4L51.8 24.4L41.9 34L44.2 47.6L32 41.2L19.8 47.6L22.1 34L12.2 24.4L25.9 22.4L32 10Z" fill="#FFE066" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- Cute Eyes -->
+                        <circle cx="27" cy="30" r="2.2" fill="#1E293B"/>
+                        <circle cx="37" cy="30" r="2.2" fill="#1E293B"/>
+                        <!-- Rosy Cheeks -->
+                        <circle cx="23.5" cy="33.5" r="2" fill="#FB7185" fill-opacity="0.7"/>
+                        <circle cx="40.5" cy="33.5" r="2" fill="#FB7185" fill-opacity="0.7"/>
+                        <!-- Happy Smile -->
+                        <path d="M27.5 34.5C28.8 36.5 35.2 36.5 36.5 34.5" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#6366F1"/>
+                                <stop offset="0.5" stop-color="#EC4899"/>
+                                <stop offset="1" stop-color="#F59E0B"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-indigo-600 via-pink-600 to-amber-500 bg-clip-text text-transparent leading-tight">
+                        Kids Learning World
+                    </h1>
+                    <p class="text-xs font-semibold text-slate-400 tracking-wide">Fun ABC, 123, Colors, Nature & Quiz</p>
+                </div>
+            </div>
+
+            <!-- Star Score Pill -->
+            <div class="flex items-center gap-2 bg-amber-100 border-2 border-amber-300 px-4 py-1.5 rounded-full shadow-sm">
+                <span class="text-xl">⭐</span>
+                <span class="text-sm font-bold text-amber-800">Stars:</span>
+                <span id="global-stars" class="text-lg font-bold text-amber-900">0</span>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs (7 Sections) -->
+        <nav class="max-w-6xl mx-auto px-3 pb-3 pt-1 flex items-center justify-start sm:justify-center gap-2 overflow-x-auto no-scrollbar">
+            <button onclick="switchTab('abc')" id="tab-btn-abc" class="btn-kid px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap shadow-md bg-gradient-to-r from-indigo-500 to-blue-500 text-white border-b-4 border-indigo-700">
+                <span>🔤</span> <span>ABC</span>
+            </button>
+            <button onclick="switchTab('numbers')" id="tab-btn-numbers" class="btn-kid px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap shadow-sm bg-white text-slate-600 border-2 border-slate-200">
+                <span>🔢</span> <span>1–50</span>
+            </button>
+            <button onclick="switchTab('colors')" id="tab-btn-colors" class="btn-kid px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap shadow-sm bg-white text-slate-600 border-2 border-slate-200">
+                <span>🎨</span> <span>Colors</span>
+            </button>
+            <button onclick="switchTab('animals')" id="tab-btn-animals" class="btn-kid px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap shadow-sm bg-white text-slate-600 border-2 border-slate-200">
+                <span>🦁</span> <span>Animals</span>
+            </button>
+            <button onclick="switchTab('fruits')" id="tab-btn-fruits" class="btn-kid px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap shadow-sm bg-white text-slate-600 border-2 border-slate-200">
+                <span>🍎</span> <span>Fruits</span>
+            </button>
+            <button onclick="switchTab('vegetables')" id="tab-btn-vegetables" class="btn-kid px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap shadow-sm bg-white text-slate-600 border-2 border-slate-200">
+                <span>🥕</span> <span>Vegetables</span>
+            </button>
+            <button onclick="switchTab('quiz')" id="tab-btn-quiz" class="btn-kid px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap shadow-sm bg-white text-slate-600 border-2 border-slate-200">
+                <span>🎮</span> <span>Quiz Game</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ==================== TAB 1: ABC LEARNING ==================== -->
+        <section id="section-abc" class="space-y-5">
+            <div class="bg-white/85 rounded-3xl p-4 sm:p-5 border-2 border-indigo-100 shadow-sm text-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-indigo-700">Learn A to Z (Capital & Small)</h2>
+                <p class="text-sm text-slate-500 mt-1">Tap any card to open the big colorful spotlight view!</p>
+            </div>
+            <div id="abc-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB 2: NUMBERS (1 to 50) ==================== -->
+        <section id="section-numbers" class="hidden space-y-5">
+            <div class="bg-white/85 rounded-3xl p-4 sm:p-5 border-2 border-emerald-100 shadow-sm text-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-emerald-700">Numbers 1 to 50</h2>
+                <p class="text-sm text-slate-500 mt-1">Tap any number card to view it big with English & Urdu words and visual counting dots!</p>
+            </div>
+            <div id="numbers-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB 3: COLORS ==================== -->
+        <section id="section-colors" class="hidden space-y-5">
+            <div class="bg-white/85 rounded-3xl p-4 sm:p-5 border-2 border-pink-100 shadow-sm text-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-pink-600">Bright Colors (12+ Colors)</h2>
+                <p class="text-sm text-slate-500 mt-1">Tap any color card to learn its name in English & Urdu!</p>
+            </div>
+            <div id="colors-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB 4: ANIMALS ==================== -->
+        <section id="section-animals" class="hidden space-y-5">
+            <div class="bg-white/85 rounded-3xl p-4 sm:p-5 border-2 border-amber-100 shadow-sm text-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-amber-600">Animals • <span class="font-urdu">جانور</span></h2>
+                <p class="text-sm text-slate-500 mt-1">Meet friendly animals and learn their names in English & Urdu!</p>
+            </div>
+            <div id="animals-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB 5: FRUITS ==================== -->
+        <section id="section-fruits" class="hidden space-y-5">
+            <div class="bg-white/85 rounded-3xl p-4 sm:p-5 border-2 border-rose-100 shadow-sm text-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-rose-600">Fruits • <span class="font-urdu">پھل</span></h2>
+                <p class="text-sm text-slate-500 mt-1">Discover yummy fruits in English & Urdu!</p>
+            </div>
+            <div id="fruits-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB 6: VEGETABLES ==================== -->
+        <section id="section-vegetables" class="hidden space-y-5">
+            <div class="bg-white/85 rounded-3xl p-4 sm:p-5 border-2 border-lime-100 shadow-sm text-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-lime-700">Vegetables • <span class="font-urdu">سبزیاں</span></h2>
+                <p class="text-sm text-slate-500 mt-1">Healthy vegetables with English & Urdu names!</p>
+            </div>
+            <div id="vegetables-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- ==================== TAB 7: INTERACTIVE QUIZ GAME ==================== -->
+        <section id="section-quiz" class="hidden max-w-2xl mx-auto space-y-5">
+            <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-xl border-4 border-amber-200 relative overflow-hidden">
+                <!-- Quiz Header -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full">
+                            Question <span id="quiz-q-num">1</span>
+                        </span>
+                        <span id="quiz-category-badge" class="bg-pink-100 text-pink-700 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full">
+                            ABC
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-emerald-100 text-emerald-700 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full">
+                        <span>🏆</span> Score: <span id="quiz-score">0</span>
+                    </div>
+                </div>
+
+                <!-- Question Display -->
+                <div class="text-center space-y-3 mb-7">
+                    <div id="quiz-visual" class="text-6xl sm:text-7xl min-h-[100px] flex items-center justify-center flex-wrap gap-2 bg-gradient-to-br from-sky-50 to-indigo-50 rounded-3xl p-4 border-2 border-dashed border-sky-200">
+                        🍎
+                    </div>
+                    <h3 id="quiz-prompt" class="text-xl sm:text-2xl font-bold text-slate-800">
+                        Which letter starts Apple?
+                    </h3>
+                    <p id="quiz-prompt-urdu" class="text-sm font-urdu text-slate-500">
+                        سیب کس حرف سے شروع ہوتا ہے؟
+                    </p>
+                </div>
+
+                <!-- 4 Answer Buttons -->
+                <div id="quiz-options" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
+
+                <!-- Feedback Banner -->
+                <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-2xl text-center font-bold text-lg transition-all">
+                    <div id="quiz-feedback-text"></div>
+                </div>
+
+                <!-- Next Question / Restart -->
+                <div class="mt-6 flex flex-wrap justify-center gap-3">
+                    <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden btn-kid bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-base sm:text-lg px-8 py-3 rounded-2xl shadow-lg border-b-4 border-emerald-700 flex items-center gap-2">
+                        <span>Next Question</span> <span>➡️</span>
+                    </button>
+                    <button id="quiz-restart-btn" onclick="restartQuiz()" class="btn-kid bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-5 py-3 rounded-2xl border-b-4 border-slate-300">
+                        🔄 New Game
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Universal Bouncy Spotlight Modal (Works for ABC, Numbers, Colors, Animals, Fruits, Vegetables) -->
+    <div id="spotlight-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeSpotlightModal()">
+        <div id="spotlight-card" class="modal-in w-full max-w-sm rounded-[2.2rem] p-6 text-center shadow-2xl border-4 border-white relative" onclick="event.stopPropagation()">
+            <button onclick="closeSpotlightModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-slate-700 font-bold text-xl flex items-center justify-center shadow-md transition">
+                ✕
+            </button>
+
+            <div id="modal-category-label" class="text-white/95 text-xs font-bold tracking-widest uppercase mb-3">
+                Kids Learning World
+            </div>
+
+            <!-- Dynamic Spotlight Body -->
+            <div id="modal-body" class="space-y-3"></div>
+
+            <!-- Prev / Next Navigation -->
+            <div class="flex items-center justify-between gap-3 mt-5">
+                <button onclick="navigateSpotlight(-1)" class="btn-kid flex-1 bg-white/90 hover:bg-white text-slate-800 font-bold py-2.5 rounded-2xl shadow-md">
+                    ⬅️ Prev
+                </button>
+                <button onclick="navigateSpotlight(1)" class="btn-kid flex-1 bg-white/90 hover:bg-white text-slate-800 font-bold py-2.5 rounded-2xl shadow-md">
+                    Next ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-5 text-center bg-white/60 border-t border-slate-200/70">
+        <p class="text-sm font-semibold text-slate-500">Kids Learning World</p>
+    </footer>
+
+    <!-- Application JavaScript (Strictly NO Audio / NO Speech Synthesis) -->
+    <script>
+        // ==================== COLOR PALETTES ====================
+        const cardGradients = [
+            'from-rose-400 to-pink-500',
+            'from-sky-400 to-blue-500',
+            'from-amber-400 to-orange-500',
+            'from-emerald-400 to-teal-500',
+            'from-violet-400 to-purple-500',
+            'from-fuchsia-400 to-pink-500',
+            'from-cyan-400 to-sky-500',
+            'from-lime-400 to-emerald-500'
+        ];
+
+        // ==================== 1. ABC DATA (A-Z) ====================
+        const abcData = [
+            { cap: 'A', small: 'a', word: 'Apple', emoji: '🍎', urdu: 'سیب' },
+            { cap: 'B', small: 'b', word: 'Ball', emoji: '⚽', urdu: 'گیند' },
+            { cap: 'C', small: 'c', word: 'Cat', emoji: '🐱', urdu: 'بلی' },
+            { cap: 'D', small: 'd', word: 'Dog', emoji: '🐶', urdu: 'کتا' },
+            { cap: 'E', small: 'e', word: 'Elephant', emoji: '🐘', urdu: 'ہاتھی' },
+            { cap: 'F', small: 'f', word: 'Fish', emoji: '🐟', urdu: 'مچھلی' },
+            { cap: 'G', small: 'g', word: 'Grapes', emoji: '🍇', urdu: 'انگور' },
+            { cap: 'H', small: 'h', word: 'House', emoji: '🏠', urdu: 'گھر' },
+            { cap: 'I', small: 'i', word: 'Ice Cream', emoji: '🍦', urdu: 'آئس کریم' },
+            { cap: 'J', small: 'j', word: 'Juice', emoji: '🧃', urdu: 'جوس' },
+            { cap: 'K', small: 'k', word: 'Kite', emoji: '🪁', urdu: 'پتنگ' },
+            { cap: 'L', small: 'l', word: 'Lion', emoji: '🦁', urdu: 'شیر' },
+            { cap: 'M', small: 'm', word: 'Mango', emoji: '🥭', urdu: 'آم' },
+            { cap: 'N', small: 'n', word: 'Nest', emoji: '🪺', urdu: 'گھونسلا' },
+            { cap: 'O', small: 'o', word: 'Orange', emoji: '🍊', urdu: 'مالٹا' },
+            { cap: 'P', small: 'p', word: 'Parrot', emoji: '🦜', urdu: 'طوطا' },
+            { cap: 'Q', small: 'q', word: 'Queen', emoji: '👑', urdu: 'ملکہ' },
+            { cap: 'R', small: 'r', word: 'Rabbit', emoji: '🐰', urdu: 'خرگوش' },
+            { cap: 'S', small: 's', word: 'Sun', emoji: '☀️', urdu: 'سورج' },
+            { cap: 'T', small: 't', word: 'Tiger', emoji: '🐯', urdu: 'چیتا' },
+            { cap: 'U', small: 'u', word: 'Umbrella', emoji: '☂️', urdu: 'چھتری' },
+            { cap: 'V', small: 'v', word: 'Van', emoji: '🚐', urdu: 'وین' },
+            { cap: 'W', small: 'w', word: 'Watch', emoji: '⌚', urdu: 'گھڑی' },
+            { cap: 'X', small: 'x', word: 'Xylophone', emoji: '🎼', urdu: 'موسیقی کا آلہ' },
+            { cap: 'Y', small: 'y', word: 'Yo-Yo', emoji: '🪀', urdu: 'یویو کھلونا' },
+            { cap: 'Z', small: 'z', word: 'Zebra', emoji: '🦓', urdu: 'زیبرا' }
+        ];
+
+        // ==================== 2. NUMBERS DATA (1-50) ====================
+        const numbersData = [
+            { num: 1, en: 'One', urdu: 'ایک' },
+            { num: 2, en: 'Two', urdu: 'دو' },
+            { num: 3, en: 'Three', urdu: 'تین' },
+            { num: 4, en: 'Four', urdu: 'چار' },
+            { num: 5, en: 'Five', urdu: 'پانچ' },
+            { num: 6, en: 'Six', urdu: 'چھ' },
+            { num: 7, en: 'Seven', urdu: 'سات' },
+            { num: 8, en: 'Eight', urdu: 'آٹھ' },
+            { num: 9, en: 'Nine', urdu: 'نو' },
+            { num: 10, en: 'Ten', urdu: 'دس' },
+            { num: 11, en: 'Eleven', urdu: 'گیارہ' },
+            { num: 12, en: 'Twelve', urdu: 'بارہ' },
+            { num: 13, en: 'Thirteen', urdu: 'تیرہ' },
+            { num: 14, en: 'Fourteen', urdu: 'چودہ' },
+            { num: 15, en: 'Fifteen', urdu: 'پندرہ' },
+            { num: 16, en: 'Sixteen', urdu: 'سولہ' },
+            { num: 17, en: 'Seventeen', urdu: 'سترہ' },
+            { num: 18, en: 'Eighteen', urdu: 'اٹھارہ' },
+            { num: 19, en: 'Nineteen', urdu: 'انیس' },
+            { num: 20, en: 'Twenty', urdu: 'بیس' },
+            { num: 21, en: 'Twenty-One', urdu: 'اکیس' },
+            { num: 22, en: 'Twenty-Two', urdu: 'بائیس' },
+            { num: 23, en: 'Twenty-Three', urdu: 'تئیس' },
+            { num: 24, en: 'Twenty-Four', urdu: 'چوبیس' },
+            { num: 25, en: 'Twenty-Five', urdu: 'پچیس' },
+            { num: 26, en: 'Twenty-Six', urdu: 'چھبیس' },
+            { num: 27, en: 'Twenty-Seven', urdu: 'ستائیس' },
+            { num: 28, en: 'Twenty-Eight', urdu: 'اٹھائیس' },
+            { num: 29, en: 'Twenty-Nine', urdu: 'انتیس' },
+            { num: 30, en: 'Thirty', urdu: 'تیس' },
+            { num: 31, en: 'Thirty-One', urdu: 'اکتیس' },
+            { num: 32, en: 'Thirty-Two', urdu: 'بتیس' },
+            { num: 33, en: 'Thirty-Three', urdu: 'تینتیس' },
+            { num: 34, en: 'Thirty-Four', urdu: 'چونتیس' },
+            { num: 35, en: 'Thirty-Five', urdu: 'پینتیس' },
+            { num: 36, en: 'Thirty-Six', urdu: 'چھتیس' },
+            { num: 37, en: 'Thirty-Seven', urdu: 'سینتیس' },
+            { num: 38, en: 'Thirty-Eight', urdu: 'اڑتیس' },
+            { num: 39, en: 'Thirty-Nine', urdu: 'انتالیس' },
+            { num: 40, en: 'Forty', urdu: 'چالیس' },
+            { num: 41, en: 'Forty-One', urdu: 'اکتالیس' },
+            { num: 42, en: 'Forty-Two', urdu: 'بیالیس' },
+            { num: 43, en: 'Forty-Three', urdu: 'تینتالیس' },
+            { num: 44, en: 'Forty-Four', urdu: 'چوالیس' },
+            { num: 45, en: 'Forty-Five', urdu: 'پینتالیس' },
+            { num: 46, en: 'Forty-Six', urdu: 'چھیالیس' },
+            { num: 47, en: 'Forty-Seven', urdu: 'سینتالیس' },
+            { num: 48, en: 'Forty-Eight', urdu: 'اڑتالیس' },
+            { num: 49, en: 'Forty-Nine', urdu: 'انچاس' },
+            { num: 50, en: 'Fifty', urdu: 'پچاس' }
+        ];
+
+        // ==================== 3. COLORS DATA (14 Colors) ====================
+        const colorsData = [
+            { en: 'Red', urdu: 'لال', bg: 'bg-red-500', ring: 'border-red-700', text: 'text-white', emoji: '🍎' },
+            { en: 'Blue', urdu: 'نیلا', bg: 'bg-blue-500', ring: 'border-blue-700', text: 'text-white', emoji: '🐳' },
+            { en: 'Green', urdu: 'سبز', bg: 'bg-emerald-500', ring: 'border-emerald-700', text: 'text-white', emoji: '🐸' },
+            { en: 'Yellow', urdu: 'پیلا', bg: 'bg-yellow-400', ring: 'border-yellow-600', text: 'text-slate-900', emoji: '🌻' },
+            { en: 'Orange', urdu: 'نارنجی', bg: 'bg-orange-500', ring: 'border-orange-700', text: 'text-white', emoji: '🍊' },
+            { en: 'Purple', urdu: 'جامنی', bg: 'bg-purple-500', ring: 'border-purple-700', text: 'text-white', emoji: '🍇' },
+            { en: 'Pink', urdu: 'گلابی', bg: 'bg-pink-400', ring: 'border-pink-600', text: 'text-white', emoji: '🌸' },
+            { en: 'Brown', urdu: 'بھورا', bg: 'bg-amber-800', ring: 'border-amber-950', text: 'text-white', emoji: '🧸' },
+            { en: 'Black', urdu: 'کالا', bg: 'bg-slate-900', ring: 'border-black', text: 'text-white', emoji: '🐈‍⬛' },
+            { en: 'White', urdu: 'سفید', bg: 'bg-white', ring: 'border-slate-300', text: 'text-slate-800', emoji: '☁️' },
+            { en: 'Gray', urdu: 'سرمئی', bg: 'bg-slate-500', ring: 'border-slate-700', text: 'text-white', emoji: '🐘' },
+            { en: 'Sky Blue', urdu: 'آسمانی', bg: 'bg-sky-400', ring: 'border-sky-600', text: 'text-white', emoji: '🦋' },
+            { en: 'Teal', urdu: 'فیروزی', bg: 'bg-teal-500', ring: 'border-teal-700', text: 'text-white', emoji: '🦚' },
+            { en: 'Gold', urdu: 'سنہری', bg: 'bg-amber-400', ring: 'border-amber-600', text: 'text-slate-900', emoji: '👑' }
+        ];
+
+        // ==================== 4. ANIMALS DATA (16 Animals) ====================
+        const animalsData = [
+            { en: 'Lion', urdu: 'شیر', emoji: '🦁' },
+            { en: 'Elephant', urdu: 'ہاتھی', emoji: '🐘' },
+            { en: 'Cat', urdu: 'بلی', emoji: '🐱' },
+            { en: 'Dog', urdu: 'کتا', emoji: '🐶' },
+            { en: 'Rabbit', urdu: 'خرگوش', emoji: '🐰' },
+            { en: 'Tiger', urdu: 'چیتا', emoji: '🐯' },
+            { en: 'Monkey', urdu: 'بندر', emoji: '🐵' },
+            { en: 'Giraffe', urdu: 'زرافہ', emoji: '🦒' },
+            { en: 'Zebra', urdu: 'زیبرا', emoji: '🦓' },
+            { en: 'Bear', urdu: 'ریچھ', emoji: '🐻' },
+            { en: 'Horse', urdu: 'گھوڑا', emoji: '🐴' },
+            { en: 'Cow', urdu: 'گائے', emoji: '🐮' },
+            { en: 'Goat', urdu: 'بکری', emoji: '🐐' },
+            { en: 'Duck', urdu: 'بطخ', emoji: '🦆' },
+            { en: 'Panda', urdu: 'پانڈا', emoji: '🐼' },
+            { en: 'Frog', urdu: 'مینڈک', emoji: '🐸' }
+        ];
+
+        // ==================== 5. FRUITS DATA (16 Fruits) ====================
+        const fruitsData = [
+            { en: 'Apple', urdu: 'سیب', emoji: '🍎' },
+            { en: 'Banana', urdu: 'کیلا', emoji: '🍌' },
+            { en: 'Mango', urdu: 'آم', emoji: '🥭' },
+            { en: 'Orange', urdu: 'مالٹا', emoji: '🍊' },
+            { en: 'Grapes', urdu: 'انگور', emoji: '🍇' },
+            { en: 'Watermelon', urdu: 'تربوز', emoji: '🍉' },
+            { en: 'Strawberry', urdu: 'سٹرابیری', emoji: '🍓' },
+            { en: 'Pineapple', urdu: 'انناس', emoji: '🍍' },
+            { en: 'Peach', urdu: 'آڑو', emoji: '🍑' },
+            { en: 'Cherry', urdu: 'چیری', emoji: '🍒' },
+            { en: 'Pear', urdu: 'ناشپاتی', emoji: '🍐' },
+            { en: 'Lemon', urdu: 'لیموں', emoji: '🍋' },
+            { en: 'Coconut', urdu: 'ناریل', emoji: '🥥' },
+            { en: 'Melon', urdu: 'خربوزہ', emoji: '🍈' },
+            { en: 'Kiwi', urdu: 'کیوی', emoji: '🥝' },
+            { en: 'Avocado', urdu: 'ایوکاڈو', emoji: '🥑' }
+        ];
+
+        // ==================== 6. VEGETABLES DATA (16 Vegetables) ====================
+        const vegetablesData = [
+            { en: 'Carrot', urdu: 'گاجر', emoji: '🥕' },
+            { en: 'Potato', urdu: 'آلو', emoji: '🥔' },
+            { en: 'Tomato', urdu: 'ٹماٹر', emoji: '🍅' },
+            { en: 'Onion', urdu: 'پیاز', emoji: '🧅' },
+            { en: 'Broccoli', urdu: 'بروکلی', emoji: '🥦' },
+            { en: 'Cucumber', urdu: 'کھیرا', emoji: '🥒' },
+            { en: 'Corn', urdu: 'مکئی', emoji: '🌽' },
+            { en: 'Eggplant', urdu: 'بینگن', emoji: '🍆' },
+            { en: 'Garlic', urdu: 'لہسن', emoji: '🧄' },
+            { en: 'Peas', urdu: 'مٹر', emoji: '🫛' },
+            { en: 'Bell Pepper', urdu: 'شملہ مرچ', emoji: '🫑' },
+            { en: 'Chili', urdu: 'ہری مرچ', emoji: '🌶️' },
+            { en: 'Cabbage', urdu: 'بند گوبھی', emoji: '🥬' },
+            { en: 'Pumpkin', urdu: 'کدو', emoji: '🎃' },
+            { en: 'Mushroom', urdu: 'مشروم', emoji: '🍄' },
+            { en: 'Sweet Potato', urdu: 'شکر قندی', emoji: '🍠' }
+        ];
+
+        // ==================== STATE ====================
+        let currentStars = 0;
+        let activeSpotlightType = 'abc';
+        let activeSpotlightIndex = 0;
+
+        let quizQuestionCount = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let currentCorrectAnswer = null;
+
+        // ==================== HELPER: VISUAL COUNTING FOR 1–50 ====================
+        function getVisualCountHtml(num, isLarge = false) {
+            // For 1-10: show individual bright stars
+            if (num <= 10) {
+                return `<div class="flex flex-wrap items-center justify-center gap-1 ${isLarge ? 'text-2xl' : 'text-sm'}">${'⭐'.repeat(num)}</div>`;
+            }
+            // For 11-50: group by tens with colorful gems + remaining stars
+            const tens = Math.floor(num / 10);
+            const ones = num % 10;
+            let html = `<div class="flex flex-wrap items-center justify-center gap-1">`;
+            for (let i = 0; i < tens; i++) {
+                html += `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[10px] sm:text-xs font-bold text-amber-800">10</span>`;
+            }
+            if (ones > 0) {
+                html += `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full bg-sky-100 border border-sky-300 text-[10px] sm:text-xs font-bold text-sky-800">+${ones}</span>`;
+            }
+            html += `</div>`;
+            return html;
+        }
+
+        // ==================== TAB SWITCHING ====================
+        function switchTab(tab) {
+            const tabs = ['abc', 'numbers', 'colors', 'animals', 'fruits', 'vegetables', 'quiz'];
+            const activeStyles = {
+                abc: 'bg-gradient-to-r from-indigo-500 to-blue-500 text-white border-b-4 border-indigo-700 shadow-md',
+                numbers: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-b-4 border-emerald-700 shadow-md',
+                colors: 'bg-gradient-to-r from-pink-500 to-rose-500 text-white border-b-4 border-pink-700 shadow-md',
+                animals: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-b-4 border-amber-700 shadow-md',
+                fruits: 'bg-gradient-to-r from-rose-500 to-red-500 text-white border-b-4 border-rose-700 shadow-md',
+                vegetables: 'bg-gradient-to-r from-lime-500 to-emerald-600 text-white border-b-4 border-lime-700 shadow-md',
+                quiz: 'bg-gradient-to-r from-violet-500 to-purple-600 text-white border-b-4 border-violet-800 shadow-md'
+            };
+
+            tabs.forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.className = 'btn-kid px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap shadow-sm bg-white text-slate-600 border-2 border-slate-200';
+            });
+
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tab}`);
+            activeBtn.className = `btn-kid px-3.5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap ${activeStyles[tab]}`;
+
+            if (tab === 'quiz' && quizQuestionCount === 0) {
+                nextQuizQuestion();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== RENDER GRIDS ====================
+        function renderAbcGrid() {
+            const grid = document.getElementById('abc-grid');
+            grid.innerHTML = abcData.map((item, idx) => {
+                const grad = cardGradients[idx % cardGradients.length];
+                return `
+                    <button onclick="openSpotlight('abc', ${idx}, this)" class="btn-kid bg-gradient-to-br ${grad} rounded-3xl p-4 shadow-lg border-b-4 border-black/15 text-center flex flex-col items-center justify-between hover:brightness-105 cursor-pointer">
+                        <div class="bg-white/95 rounded-2xl px-3.5 py-1.5 shadow-inner flex items-baseline gap-2 mb-2">
+                            <span class="text-3xl sm:text-4xl font-bold text-slate-800">${item.cap}</span>
+                            <span class="text-2xl sm:text-3xl font-bold text-pink-600">${item.small}</span>
+                        </div>
+                        <div class="text-5xl my-1 drop-shadow-sm">${item.emoji}</div>
+                        <div class="mt-2 w-full bg-white/90 rounded-2xl py-1.5 px-2">
+                            <div class="text-xs sm:text-sm font-bold text-slate-800 leading-tight">${item.cap} for ${item.word}</div>
+                            <div class="text-sm font-urdu text-indigo-700">${item.urdu}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderNumbersGrid() {
+            const grid = document.getElementById('numbers-grid');
+            grid.innerHTML = numbersData.map((item, idx) => {
+                const grad = cardGradients[(idx + 2) % cardGradients.length];
+                return `
+                    <button onclick="openSpotlight('numbers', ${idx}, this)" class="btn-kid bg-white rounded-3xl p-3.5 shadow-md border-4 border-slate-100 hover:border-emerald-300 flex flex-col items-center justify-between gap-2 text-center cursor-pointer">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${grad} text-white text-3xl font-bold flex items-center justify-center shadow-md">
+                            ${item.num}
+                        </div>
+                        <div>
+                            <div class="text-base font-bold text-slate-800">${item.en}</div>
+                            <div class="text-sm font-urdu text-emerald-700 -mt-1">${item.urdu}</div>
+                        </div>
+                        <div class="w-full bg-slate-50 rounded-2xl p-2 border border-slate-100 min-h-[42px] flex items-center justify-center">
+                            ${getVisualCountHtml(item.num, false)}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderColorsGrid() {
+            const grid = document.getElementById('colors-grid');
+            grid.innerHTML = colorsData.map((item, idx) => `
+                <button onclick="openSpotlight('colors', ${idx}, this)" class="btn-kid cursor-pointer ${item.bg} ${item.text} rounded-3xl p-4 shadow-lg border-b-4 ${item.ring} text-center flex flex-col items-center justify-center gap-1.5 hover:brightness-105">
+                    <div class="text-4xl bg-white/25 w-16 h-16 rounded-full flex items-center justify-center shadow-inner">${item.emoji}</div>
+                    <div class="text-xl font-bold mt-1">${item.en}</div>
+                    <div class="text-lg font-urdu opacity-95 -mt-1">${item.urdu}</div>
+                </button>
+            `).join('');
+        }
+
+        function renderSimpleEmojiGrid(containerId, dataArray, typeName, borderHover) {
+            const grid = document.getElementById(containerId);
+            grid.innerHTML = dataArray.map((item, idx) => {
+                const grad = cardGradients[idx % cardGradients.length];
+                return `
+                    <button onclick="openSpotlight('${typeName}', ${idx}, this)" class="btn-kid bg-white rounded-3xl p-4 shadow-md border-4 border-slate-100 hover:${borderHover} text-center flex flex-col items-center justify-between gap-2 cursor-pointer">
+                        <div class="w-20 h-20 rounded-full bg-gradient-to-br ${grad} bg-opacity-20 flex items-center justify-center text-5xl shadow-inner">
+                            ${item.emoji}
+                        </div>
+                        <div class="w-full">
+                            <div class="text-lg font-bold text-slate-800">${item.en}</div>
+                            <div class="text-base font-urdu text-indigo-700 -mt-1">${item.urdu}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ==================== UNIVERSAL SPOTLIGHT MODAL ====================
+        function getDatasetByType(type) {
+            const map = {
+                abc: abcData,
+                numbers: numbersData,
+                colors: colorsData,
+                animals: animalsData,
+                fruits: fruitsData,
+                vegetables: vegetablesData
+            };
+            return map[type] || abcData;
+        }
+
+        function openSpotlight(type, index, cardEl) {
+            if (cardEl) {
+                cardEl.classList.remove('animate-pop');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('animate-pop');
+            }
+            activeSpotlightType = type;
+            activeSpotlightIndex = index;
+            updateSpotlightContent();
+
+            const modal = document.getElementById('spotlight-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function updateSpotlightContent() {
+            const data = getDatasetByType(activeSpotlightType);
+            const item = data[activeSpotlightIndex];
+            const card = document.getElementById('spotlight-card');
+            const label = document.getElementById('modal-category-label');
+            const body = document.getElementById('modal-body');
+
+            const grad = cardGradients[activeSpotlightIndex % cardGradients.length];
+
+            if (activeSpotlightType === 'colors') {
+                card.className = `modal-in w-full max-w-sm rounded-[2.2rem] p-6 text-center shadow-2xl border-4 border-white relative ${item.bg}`;
+                label.textContent = 'Colors • رنگ';
+                label.className = `text-xs font-bold tracking-widest uppercase mb-3 ${item.en === 'Yellow' || item.en === 'White' || item.en === 'Gold' ? 'text-slate-800' : 'text-white/95'}`;
+                body.innerHTML = `
+                    <div class="text-8xl my-3 float-slow drop-shadow-md">${item.emoji}</div>
+                    <div class="bg-white/92 rounded-2xl p-4 shadow-sm">
+                        <div class="text-3xl font-bold text-slate-800">${item.en}</div>
+                        <div class="text-2xl font-urdu text-indigo-700 mt-1">${item.urdu}</div>
+                    </div>
+                `;
+            } else {
+                card.className = `modal-in w-full max-w-sm rounded-[2.2rem] p-6 text-center shadow-2xl border-4 border-white relative bg-gradient-to-br ${grad}`;
+                label.className = 'text-white/95 text-xs font-bold tracking-widest uppercase mb-3';
+
+                if (activeSpotlightType === 'abc') {
+                    label.textContent = 'ABC Alphabet';
+                    body.innerHTML = `
+                        <div class="bg-white/95 rounded-3xl py-4 px-6 shadow-inner inline-flex items-baseline justify-center gap-4">
+                            <span class="text-7xl font-bold text-indigo-600 leading-none">${item.cap}</span>
+                            <span class="text-6xl font-bold text-pink-500 leading-none">${item.small}</span>
+                        </div>
+                        <div class="text-8xl my-2 drop-shadow-md float-slow">${item.emoji}</div>
+                        <div class="bg-white/90 rounded-2xl p-4 shadow-sm">
+                            <div class="text-2xl font-bold text-slate-800">${item.cap} for ${item.word}</div>
+                            <div class="text-2xl font-urdu text-indigo-700 mt-1">${item.urdu}</div>
+                        </div>
+                    `;
+                } else if (activeSpotlightType === 'numbers') {
+                    label.textContent = 'Numbers 1 to 50';
+                    body.innerHTML = `
+                        <div class="bg-white/95 rounded-3xl py-4 px-8 shadow-inner inline-block">
+                            <span class="text-7xl font-bold text-emerald-600 leading-none">${item.num}</span>
+                        </div>
+                        <div class="bg-white/90 rounded-2xl p-4 shadow-sm space-y-2">
+                            <div class="text-3xl font-bold text-slate-800">${item.en}</div>
+                            <div class="text-2xl font-urdu text-emerald-700">${item.urdu}</div>
+                            <div class="pt-2 border-t border-slate-100">${getVisualCountHtml(item.num, true)}</div>
+                        </div>
+                    `;
+                } else {
+                    const labels = {
+                        animals: 'Animals • جانور',
+                        fruits: 'Fruits • پھل',
+                        vegetables: 'Vegetables • سبزیاں'
+                    };
+                    label.textContent = labels[activeSpotlightType] || 'Learn';
+                    body.innerHTML = `
+                        <div class="text-9xl my-3 drop-shadow-md float-slow">${item.emoji}</div>
+                        <div class="bg-white/90 rounded-2xl p-4 shadow-sm">
+                            <div class="text-3xl font-bold text-slate-800">${item.en}</div>
+                            <div class="text-2xl font-urdu text-indigo-700 mt-1">${item.urdu}</div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function navigateSpotlight(step) {
+            const data = getDatasetByType(activeSpotlightType);
+            activeSpotlightIndex = (activeSpotlightIndex + step + data.length) % data.length;
+            updateSpotlightContent();
+        }
+
+        function closeSpotlightModal() {
+            const modal = document.getElementById('spotlight-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== MULTI-CATEGORY QUIZ GAME ====================
+        function shuffle(arr) {
+            return [...arr].sort(() => Math.random() - 0.5);
+        }
+
+        function nextQuizQuestion() {
+            quizAnswered = false;
+            quizQuestionCount++;
+            document.getElementById('quiz-q-num').textContent = quizQuestionCount;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            // 6 Categories: 0=ABC, 1=Numbers, 2=Colors, 3=Animals, 4=Fruits, 5=Vegetables
+            const qType = Math.floor(Math.random() * 6);
+            const catNames = ['ABC', 'Numbers', 'Colors', 'Animals', 'Fruits', 'Vegetables'];
+            document.getElementById('quiz-category-badge').textContent = catNames[qType];
+
+            let visual = '';
+            let prompt = '';
+            let promptUrdu = '';
+            let options = [];
+
+            if (qType === 0) {
+                const target = abcData[Math.floor(Math.random() * abcData.length)];
+                if (Math.random() < 0.5) {
+                    currentCorrectAnswer = target.cap;
+                    visual = target.emoji;
+                    prompt = `Which letter starts "${target.word}"?`;
+                    promptUrdu = `"${target.urdu}" کس حرف سے شروع ہوتا ہے؟`;
+                    options = shuffle([target.cap, ...shuffle(abcData.filter(x => x.cap !== target.cap)).slice(0, 3).map(x => x.cap)]);
+                } else {
+                    currentCorrectAnswer = target.small;
+                    visual = `<span class="text-indigo-600 font-bold text-7xl">${target.cap}</span>`;
+                    prompt = `Find the small letter for "${target.cap}"`;
+                    promptUrdu = `بڑے حرف "${target.cap}" کا چھوٹا حرف کون سا ہے؟`;
+                    options = shuffle([target.small, ...shuffle(abcData.filter(x => x.small !== target.small)).slice(0, 3).map(x => x.small)]);
+                }
+            } else if (qType === 1) {
+                const target = numbersData[Math.floor(Math.random() * numbersData.length)];
+                currentCorrectAnswer = String(target.num);
+                if (target.num <= 10) {
+                    visual = Array(target.num).fill('⭐').join(' ');
+                    prompt = `Count the stars! How many are there?`;
+                    promptUrdu = `ستارے گنیں! یہ کل کتنے ہیں؟`;
+                } else {
+                    visual = `<span class="text-emerald-600 font-bold text-4xl sm:text-5xl">${target.en}</span>`;
+                    prompt = `Which number is "${target.en}"?`;
+                    promptUrdu = `"${target.urdu}" کو ہندسوں میں کیا لکھتے ہیں؟`;
+                }
+                const wrongNums = shuffle(numbersData.filter(x => x.num !== target.num)).slice(0, 3).map(x => String(x.num));
+                options = shuffle([String(target.num), ...wrongNums]);
+            } else if (qType === 2) {
+                const target = colorsData[Math.floor(Math.random() * colorsData.length)];
+                currentCorrectAnswer = target.en;
+                visual = `<div class="w-24 h-24 rounded-full ${target.bg} border-4 border-white shadow-lg flex items-center justify-center text-5xl">${target.emoji}</div>`;
+                prompt = `Which color is this?`;
+                promptUrdu = `یہ کون سا رنگ ہے؟`;
+                options = shuffle([target.en, ...shuffle(colorsData.filter(x => x.en !== target.en)).slice(0, 3).map(x => x.en)]);
+            } else if (qType === 3) {
+                const target = animalsData[Math.floor(Math.random() * animalsData.length)];
+                currentCorrectAnswer = target.en;
+                visual = target.emoji;
+                prompt = `Which animal is this?`;
+                promptUrdu = `یہ کون سا جانور ہے؟`;
+                options = shuffle([target.en, ...shuffle(animalsData.filter(x => x.en !== target.en)).slice(0, 3).map(x => x.en)]);
+            } else if (qType === 4) {
+                const target = fruitsData[Math.floor(Math.random() * fruitsData.length)];
+                currentCorrectAnswer = target.en;
+                visual = target.emoji;
+                prompt = `Which fruit is this?`;
+                promptUrdu = `یہ کون سا پھل ہے؟`;
+                options = shuffle([target.en, ...shuffle(fruitsData.filter(x => x.en !== target.en)).slice(0, 3).map(x => x.en)]);
+            } else {
+                const target = vegetablesData[Math.floor(Math.random() * vegetablesData.length)];
+                currentCorrectAnswer = target.en;
+                visual = target.emoji;
+                prompt = `Which vegetable is this?`;
+                promptUrdu = `یہ کون سی سبزی ہے؟`;
+                options = shuffle([target.en, ...shuffle(vegetablesData.filter(x => x.en !== target.en)).slice(0, 3).map(x => x.en)]);
+            }
+
+            document.getElementById('quiz-visual').innerHTML = visual;
+            document.getElementById('quiz-prompt').textContent = prompt;
+            document.getElementById('quiz-prompt-urdu').textContent = promptUrdu;
+
+            const btnColors = [
+                'from-sky-400 to-blue-500 border-blue-700',
+                'from-pink-400 to-rose-500 border-rose-700',
+                'from-emerald-400 to-teal-500 border-teal-700',
+                'from-violet-400 to-purple-500 border-purple-700'
+            ];
+
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = options.map((opt, idx) => `
+                <button onclick="checkQuizAnswer('${opt.replace(/'/g, "\\'")}', this)" class="btn-kid bg-gradient-to-br ${btnColors[idx]} text-white text-xl sm:text-2xl font-bold py-4 sm:py-5 px-2 rounded-3xl shadow-lg border-b-4 hover:brightness-105 break-words">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        function checkQuizAnswer(selected, btnEl) {
+            if (quizAnswered) return;
+
+            const feedback = document.getElementById('quiz-feedback');
+            const feedbackText = document.getElementById('quiz-feedback-text');
+            feedback.classList.remove('hidden');
+
+            if (selected === currentCorrectAnswer) {
+                quizAnswered = true;
+                quizScore += 1;
+                currentStars += 1;
+                document.getElementById('quiz-score').textContent = quizScore;
+                document.getElementById('global-stars').textContent = currentStars;
+
+                feedback.className = 'mt-6 p-4 rounded-2xl text-center font-bold text-lg bg-emerald-100 text-emerald-700 border-2 border-emerald-300 animate-pop';
+                feedbackText.innerHTML = '🎉 Awesome! Great Job! <span class="font-urdu block text-base">شاباش! بالکل درست جواب</span>';
+                document.getElementById('quiz-next-btn').classList.remove('hidden');
+                launchConfetti();
+            } else {
+                btnEl.classList.remove('animate-pop');
+                void btnEl.offsetWidth;
+                btnEl.classList.add('animate-pop');
+                feedback.className = 'mt-6 p-4 rounded-2xl text-center font-bold text-lg bg-amber-100 text-amber-800 border-2 border-amber-300';
+                feedbackText.innerHTML = '😊 Oops! Try again! <span class="font-urdu block text-base">دوبارہ کوشش کریں!</span>';
+            }
+        }
+
+        function restartQuiz() {
+            quizQuestionCount = 0;
+            quizScore = 0;
+            document.getElementById('quiz-score').textContent = '0';
+            nextQuizQuestion();
+        }
+
+        // ==================== CONFETTI CELEBRATION ====================
+        function launchConfetti() {
+            const container = document.getElementById('confetti-container');
+            const shapes = ['⭐', '🎉', '✨', '🌟', '🎊', '❤️', '💛', '💚'];
+            for (let i = 0; i < 28; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece text-2xl sm:text-3xl';
+                el.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (1.6 + Math.random() * 1.4) + 's';
+                el.style.animationDelay = (Math.random() * 0.25) + 's';
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 3200);
+            }
+        }
+
+        // ==================== INITIALIZE ====================
+        window.onload = function () {
+            renderAbcGrid();
+            renderNumbersGrid();
+            renderColorsGrid();
+            renderSimpleEmojiGrid('animals-grid', animalsData, 'animals', 'border-amber-300');
+            renderSimpleEmojiGrid('fruits-grid', fruitsData, 'fruits', 'border-rose-300');
+            renderSimpleEmojiGrid('vegetables-grid', vegetablesData, 'vegetables', 'border-lime-300');
+        };
+    </script>
+</body>
+</html>
